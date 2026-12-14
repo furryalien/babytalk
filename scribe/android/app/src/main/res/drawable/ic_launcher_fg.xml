@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A microphone over three lines of text, inside the adaptive icon's 66 dp safe circle -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FFFFFF" android:pathData="M49,30h10a5,5 0,0 1,5 5v12a5,5 0,0 1,-5 5h-10a5,5 0,0 1,-5 -5v-12a5,5 0,0 1,5 -5z" />
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="2.5" android:fillColor="#00000000"
+        android:pathData="M40,45a14,12 0,0 0,28 0M54,57v5" />
+    <path android:fillColor="#FFFFFF" android:pathData="M40,66h28v2.5h-28zM40,71h22v2.5h-22zM40,76h25v2.5h-25z" />
+</vector>

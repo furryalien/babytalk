@@ -1,0 +1,102 @@
+plugins {
+    id 'com.android.application'
+}
+
+// One version for the board and the app: scribe/core/scribe.h's SCRIBE_VERSION
+def btRoot = new File(projectDir, '../../..').canonicalFile
+def scVer = new File(btRoot, 'scribe/core/scribe.h').text
+        .find(/#define SCRIBE_VERSION\s+"([^"]+)"/) { m, v -> v } ?: '0.0.0'
+def scCode = scVer.tokenize('.').collect { it as int }
+def scVerCode = (scCode[0] * 10000) + (scCode[1] * 100) + scCode[2]
+
+// Which speech models go in the APK (comma-separated file names from models/); the first is the
+// default. -PscribeModels=citrinet256_noisy_int4.mmrt for a small APK.
+def scModels = (project.findProperty('scribeModels') ?:
+        'citrinet256_noisy_int8.mmrt,citrinet256_int8.mmrt,citrinet256_noisy_int4.mmrt,citrinet256_int4.mmrt').split(',')
+
+// Optional release signing: android/keystore.properties (storeFile, storePassword, keyAlias, keyPassword)
+def ksProps = new Properties()
+def ksFile = new File(projectDir, '../keystore.properties')
+if (ksFile.exists()) {
+    ksFile.withInputStream { ksProps.load(it) }
+}
+
+android {
+    namespace 'org.babytalk.scribe'
+    compileSdk 35
+    ndkVersion '27.3.13750724'
+
+    signingConfigs {
+        release {
+            if (ksFile.exists()) {
+                storeFile new File(projectDir, '../' + ksProps.storeFile)
+                storePassword ksProps.storePassword
+                keyAlias ksProps.keyAlias
+                keyPassword ksProps.keyPassword
+            }
+        }
+    }
+
+    defaultConfig {
+        applicationId 'org.babytalk.scribe'
+        minSdk 26
+        targetSdk 35
+        versionCode scVerCode
+        versionName scVer
+        buildConfigField 'String', 'DEFAULT_MODEL', "\"${scModels[0]}\""
+        externalNativeBuild {
+            cmake {
+                arguments '-DANDROID_STL=none'
+                // -PscribeAbis=x86_64 (comma-separated) for an emulator or Chromebook build
+                abiFilters(*((project.findProperty('scribeAbis') ?: 'arm64-v8a,armeabi-v7a').split(',')))
+            }
+        }
+    }
+    buildFeatures {
+        buildConfig true
+    }
+    externalNativeBuild {
+        cmake {
+            path 'CMakeLists.txt'
+            version '3.31.6'
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
+
+    // The speech models, packed from the repo's models/ (stageModels), and the word language
+    // model scribe/lm/english.slm (stageLm); stored, not compressed, so the first copy out of
+    // the APK is quick
+    sourceSets.main.assets.srcDirs += ["$buildDir/generated/scribemodels"]
+    androidResources {
+        noCompress 'mmrt', 'slm'
+    }
+
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            // without a keystore.properties the release APK is signed with the debug key, so it installs as is
+            signingConfig ksFile.exists() ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+}
+
+tasks.register('stageModels', Sync) {
+    from(new File(btRoot, 'models')) { include(*scModels) }
+    into "$buildDir/generated/scribemodels/models"
+}
+tasks.register('stageLm', Sync) {
+    from(new File(btRoot, 'scribe/lm')) { include('english.slm') }
+    into "$buildDir/generated/scribemodels/lm"
+}
+preBuild.dependsOn stageModels, stageLm
+
+dependencies {
+}

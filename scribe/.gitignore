@@ -1,0 +1,8 @@
+host/scribe_host
+host/selftest
+host/demo_out/
+firmware/build/
+firmware/sdkconfig
+firmware/sdkconfig.old
+firmware/managed_components/
+out/
