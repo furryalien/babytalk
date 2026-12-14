@@ -283,6 +283,7 @@ fine-tuned one: [`docs/MODELS.md`](docs/MODELS.md#2-your-own-fine-tuned-variant)
 | `bench/` | ESP32-S3 micro-benchmarks (memory, kernels, the mic) |
 | `export/` | PC side: model port, quantization, the `.mmrt` exporter, bit-exact checks |
 | `train/`, `field/`, `datagen/` | fine-tuning, field recording sessions, synthetic speech |
+| `scribe/` | **BabyTalk Scribe**: always-on room transcriber writing a timestamped text file per day. ESP32-S3-CAM firmware, Android app, host tool ([README](scribe/README.md), [app guide](scribe/docs/ANDROID_APP.md), [changes](scribe/docs/CHANGES.md)) |
 | `tools/` | laptop tools that drive a board over WiFi or USB (transcribe, record, wake phrases) |
 | `models/` | the speech models, ready to flash |
 | `docs/` | [`MODELS.md`](docs/MODELS.md) (using, building and replacing the models; other languages), [`ROADMAP.md`](docs/ROADMAP.md), [`BENCHMARKS.md`](docs/BENCHMARKS.md) (the ESP32-S3's memory and arithmetic speeds, a glossary), board notes, project history |

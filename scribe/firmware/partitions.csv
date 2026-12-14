@@ -1,0 +1,10 @@
+# BabyTalk Scribe on a 16 MB ESP32-S3 (Waveshare ESP32-S3-CAM).
+# The model partition is 10 MB so any of the four models fits, the int8 ones included.
+# lm holds the word language model (scribe/lm/english.slm, ~2.5 MB), read in place.
+# Transcripts live on the SD card, not in flash.
+# Name,   Type, SubType, Offset,   Size
+nvs,      data, nvs,     0x9000,   0x6000
+phy_init, data, phy,     0xf000,   0x1000
+factory,  app,  factory, 0x10000,  0x300000
+model,    data, 0x40,    0x310000, 0xA00000
+lm,       data, 0x41,    0xD10000, 0x2F0000

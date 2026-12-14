@@ -62,6 +62,14 @@ int stt_engine_start(const int16_t *pcm, int n, int channels);
 int stt_engine_busy(void);
 int stt_engine_take(stt_result_t *r);  // the run's return code; -2 if there is no result
 
+// Optional: decode the model's output with your own function instead of greedy CTC (e.g. a
+// beam search with a language model). y is int8 [frames][stride] (value = q * 2^exp), the
+// first vocab_n + 1 columns valid, blank = vocab_n. Write NUL-terminated text; return >= 0,
+// or < 0 to fall back to greedy. NULL restores greedy.
+typedef int (*stt_decoder_fn)(void *ctx, const int8_t *y, int frames, int stride, int vocab_n, int exp,
+                              const char *const *vocab, char *text, size_t cap);
+void stt_engine_set_decoder(stt_decoder_fn fn, void *ctx);
+
 #ifdef __cplusplus
 }
 #endif
