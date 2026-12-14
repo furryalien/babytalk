@@ -28,6 +28,14 @@ static mmrt_model_t s_model;
 static int s_open;
 static size_t s_model_bytes;
 static kws_phrase_t *s_phrase;  // PSRAM (~41KB)
+static stt_decoder_fn s_decoder;  // NULL: greedy CTC
+static void *s_decoder_ctx;
+
+void stt_engine_set_decoder(stt_decoder_fn fn, void *ctx)
+{
+    s_decoder = fn;
+    s_decoder_ctx = ctx;
+}
 static size_t s_act_max, s_act_reserve = 40 * 1024;
 
 static void *psram_alloc(size_t n) { return heap_caps_aligned_alloc(16, n ? n : 1, MALLOC_CAP_SPIRAM); }
@@ -184,7 +192,9 @@ int stt_engine_run(const int16_t *pcm, int n, stt_result_t *r)
             if (wide) {
                 for (int t = 0; t < T_out; t++)
                     for (int v = 0; v < V; v++) wide[t * V + v] = y[t * C + v];
-                stt_ctc_greedy(wide, T_out, VOCAB_N, VOCAB, r->text, sizeof(r->text));
+                if (!s_decoder || s_decoder(s_decoder_ctx, y, T_out, C, VOCAB_N, s_model.tensors[s_model.hdr->output].exp,
+                                            VOCAB, r->text, sizeof(r->text)) < 0)
+                    stt_ctc_greedy(wide, T_out, VOCAB_N, VOCAB, r->text, sizeof(r->text));
                 mem_free(wide);
                 if (s_phrase && s_phrase->n_seqs)
                     r->score = kws_score(s_phrase, y, T_out, C, s_model.tensors[s_model.hdr->output].exp,
