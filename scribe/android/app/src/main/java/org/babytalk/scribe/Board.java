@@ -13,12 +13,6 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
-import java.time.Instant;
-import java.time.LocalDate;
-import java.time.ZoneId;
-import java.time.ZoneOffset;
-import java.time.zone.ZoneOffsetTransitionRule;
-import java.time.zone.ZoneRules;
 import java.util.List;
 import java.util.Locale;
 
@@ -42,7 +36,7 @@ final class Board {
         return c;
     }
 
-    private static byte[] readAll(InputStream in) throws IOException {
+    static byte[] readAll(InputStream in) throws IOException {
         ByteArrayOutputStream b = new ByteArrayOutputStream();
         Prefs.copy(in, b);
         return b.toByteArray();
@@ -96,7 +90,7 @@ final class Board {
 
     /** The phone's clock and time zone onto the board (it has no battery-backed clock). */
     void setTime() throws IOException {
-        String tz = posixTz(ZoneId.systemDefault());
+        String tz = PosixTz.current(android.os.Build.VERSION.SDK_INT);
         post("/api/time", "epoch_ms=" + System.currentTimeMillis() + "&tz=" + URLEncoder.encode(tz, "UTF-8"),
                 "application/x-www-form-urlencoded");
     }
@@ -163,73 +157,5 @@ final class Board {
         } finally {
             c.disconnect();
         }
-    }
-
-    // ------------------------------------------------------------------ time zones
-
-    /**
-     * A POSIX TZ string for the board's C library, from the phone's zone rules:
-     * America/Los_Angeles -> "STD8DST,M3.2.0/2,M11.1.0/2". The names are placeholders; the
-     * transcript header shows the numeric offset.
-     */
-    static String posixTz(ZoneId zone) {
-        ZoneRules r = zone.getRules();
-        Instant now = Instant.now();
-        ZoneOffset std = r.getStandardOffset(now);
-        List<ZoneOffsetTransitionRule> rules = r.getTransitionRules();
-        if (rules.size() != 2) return "STD" + posixOffset(r.getOffset(now));
-        ZoneOffsetTransitionRule on = rules.get(0), off = rules.get(1);
-        if (on.getOffsetAfter().getTotalSeconds() < off.getOffsetAfter().getTotalSeconds()) {
-            ZoneOffsetTransitionRule t = on;
-            on = off;
-            off = t;
-        }
-        // `on` starts daylight time (offsetAfter is the bigger offset)
-        ZoneOffset dst = on.getOffsetAfter();
-        std = on.getOffsetBefore();
-        StringBuilder sb = new StringBuilder("STD").append(posixOffset(std)).append("DST");
-        if (dst.getTotalSeconds() - std.getTotalSeconds() != 3600) sb.append(posixOffset(dst));
-        sb.append(',').append(posixRule(on, std)).append(',').append(posixRule(off, std));
-        return sb.toString();
-    }
-
-    // POSIX counts hours west of Greenwich: UTC-8 is "8", UTC+5:30 is "-5:30"
-    private static String posixOffset(ZoneOffset o) {
-        int s = -o.getTotalSeconds();
-        String sign = s < 0 ? "-" : "";
-        s = Math.abs(s);
-        String t = sign + (s / 3600);
-        if (s % 3600 != 0) t += String.format(Locale.US, ":%02d", (s / 60) % 60);
-        return t;
-    }
-
-    private static String posixRule(ZoneOffsetTransitionRule t, ZoneOffset std) {
-        String date;
-        int m = t.getMonth().getValue();
-        int d = t.getDayOfMonthIndicator();
-        if (t.getDayOfWeek() == null) {  // a fixed date: Jn, n = day of a non-leap year
-            date = "J" + LocalDate.of(2023, m, Math.max(1, d)).getDayOfYear();
-        } else {
-            // Java says "Sunday on or after the 25th"; POSIX says "the last Sunday" (week 5)
-            // when that window reaches the month's end, else the n-th
-            int len = t.getMonth().length(false);
-            int week = d < 0 || d + 6 >= len ? 5 : Math.min(4, (d - 1) / 7 + 1);
-            date = "M" + m + "." + week + "." + (t.getDayOfWeek().getValue() % 7);
-        }
-        // the change happens at a local wall-clock time as reckoned just before it
-        int secs = t.getLocalTime().toSecondOfDay() + (t.isMidnightEndOfDay() ? 86400 : 0);
-        switch (t.getTimeDefinition()) {
-            case UTC:
-                secs += t.getOffsetBefore().getTotalSeconds();
-                break;
-            case STANDARD:
-                secs += t.getOffsetBefore().getTotalSeconds() - std.getTotalSeconds();
-                break;
-            default:
-                break;
-        }
-        String time = String.valueOf(secs / 3600);
-        if (secs % 3600 != 0) time += String.format(Locale.US, ":%02d", Math.abs(secs / 60) % 60);
-        return date + "/" + time;
     }
 }

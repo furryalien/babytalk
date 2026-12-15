@@ -14,8 +14,6 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 
 import java.io.File;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -151,7 +149,7 @@ public class MainActivity extends Activity implements ScribeService.Listener {
         lines.clear();
         if (f.isFile()) {
             try {
-                for (String l : Files.readAllLines(f.toPath(), StandardCharsets.UTF_8)) {
+                for (String l : Ui.readText(f).split("\n", -1)) {
                     if (l.startsWith("#") || l.isEmpty()) continue;
                     lines.add(l);
                 }

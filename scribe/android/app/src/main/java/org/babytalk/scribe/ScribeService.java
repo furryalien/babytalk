@@ -64,12 +64,17 @@ public class ScribeService extends Service {
 
     static void start(Context c) {
         Intent i = new Intent(c, ScribeService.class);
-        c.startForegroundService(i);
+        startFg(c, i);
     }
 
     /** Debug builds: listen to a WAV file instead of the microphone (see MainActivity). */
     static void startTest(Context c, String wav) {
-        c.startForegroundService(new Intent(c, ScribeService.class).putExtra("test_wav", wav));
+        startFg(c, new Intent(c, ScribeService.class).putExtra("test_wav", wav));
+    }
+
+    private static void startFg(Context c, Intent i) {
+        if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(i);
+        else c.startService(i);  // Android 7: any started service may go foreground
     }
 
     static void stop(Context c) {
@@ -98,13 +103,13 @@ public class ScribeService extends Service {
 
     private void startForegroundNow(String text) {
         NotificationManager nm = getSystemService(NotificationManager.class);
-        if (nm.getNotificationChannel(CHANNEL) == null) {
+        if (Build.VERSION.SDK_INT >= 26 && nm.getNotificationChannel(CHANNEL) == null) {
             NotificationChannel ch = new NotificationChannel(CHANNEL, "Listening", NotificationManager.IMPORTANCE_LOW);
             ch.setDescription("Shown while BabyTalk Scribe is listening and transcribing");
             nm.createNotificationChannel(ch);
         }
         Notification n = notification(text);
-        if (Build.VERSION.SDK_INT >= 29) {
+        if (Build.VERSION.SDK_INT >= 30) {
             startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE);
         } else {
             startForeground(1, n);
@@ -116,7 +121,9 @@ public class ScribeService extends Service {
                 PendingIntent.FLAG_IMMUTABLE);
         PendingIntent stopPi = PendingIntent.getService(this, 1,
                 new Intent(this, ScribeService.class).setAction(ACTION_STOP), PendingIntent.FLAG_IMMUTABLE);
-        return new Notification.Builder(this, CHANNEL)
+        Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, CHANNEL)
+                : new Notification.Builder(this).setPriority(Notification.PRIORITY_LOW);
+        return b
                 .setSmallIcon(R.drawable.ic_stat_scribe)
                 .setContentTitle("Listening and transcribing")
                 .setContentText(text)

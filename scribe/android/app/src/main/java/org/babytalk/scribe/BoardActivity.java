@@ -17,7 +17,6 @@ import android.widget.TextView;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-import java.time.ZoneId;
 import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -78,8 +77,8 @@ public class BoardActivity extends Activity {
         Ui.button(this, r1, "Status", v -> run("status", this::showStatus));
         Ui.button(this, r1, "Set clock", v -> run("clock", () -> {
             board().setTime();
-            return "Clock set to the phone's, time zone " + ZoneId.systemDefault() + " ("
-                    + Board.posixTz(ZoneId.systemDefault()) + ")";
+            return "Clock set to the phone's, time zone " + java.util.TimeZone.getDefault().getID() + " ("
+                    + PosixTz.current(android.os.Build.VERSION.SDK_INT) + ")";
         }));
         col.addView(r1);
         LinearLayout r2 = Ui.row(this);
