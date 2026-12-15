@@ -247,7 +247,9 @@ python3 mock_board.py --dir out --token 0123456789abcdef --talk   # fake board A
     - status works
     - setting the clock works
     - copying works, and a second copy fetches only the new bytes
-  - It has **not** been run on a physical phone with a live microphone.
+- **Android, physical phone (Moto X Pure, Android 7.0, arm64):**
+  - The release APK installs and starts. Listening runs as a foreground service with the noisy int8 model and the dictionary, and transcribes live speech from the phone's microphone (1.6 s of speech in 0.43 s).
+  - The Board screen and long-running background listening have not been tried on a real phone.
 - **Firmware:**
   - It builds cleanly with ESP-IDF 5.5.1 (app ~1 MB, 67% of its partition free), including the dictionary decoder and its `lm` partition.
   - It has **not yet been run on an S3-CAM.** Expect to check the SD-card pins (CLK 16, CMD 43, D0 44, 1-bit), the microphone gain and the real-time margin on first boot.

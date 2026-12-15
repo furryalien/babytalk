@@ -39,7 +39,7 @@ android {
 
     defaultConfig {
         applicationId 'org.babytalk.scribe'
-        minSdk 26
+        minSdk 24
         targetSdk 35
         versionCode scVerCode
         versionName scVer

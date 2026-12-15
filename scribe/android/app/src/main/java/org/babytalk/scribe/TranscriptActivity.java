@@ -7,8 +7,6 @@ import android.os.Bundle;
 import android.widget.LinearLayout;
 
 import java.io.File;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 
 /** One day's transcript, with Share (as a .txt file). */
 public class TranscriptActivity extends Activity {
@@ -23,7 +21,7 @@ public class TranscriptActivity extends Activity {
         col.addView(bar);
         String text;
         try {
-            text = new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8);
+            text = Ui.readText(f);
         } catch (Exception e) {
             text = "Can't read " + f + ": " + e.getMessage();
         }

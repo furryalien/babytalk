@@ -10,9 +10,21 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+
 /** Small helpers for the app's screens, which are built in code (no layout XML, no AndroidX). */
 final class Ui {
     private Ui() {}
+
+    /** A whole text file (UTF-8). java.nio.file needs Android 8. */
+    static String readText(File f) throws IOException {
+        try (FileInputStream in = new FileInputStream(f)) {
+            return new String(Board.readAll(in), StandardCharsets.UTF_8);
+        }
+    }
 
     static int dp(Activity a, float v) {
         return (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, a.getResources().getDisplayMetrics());

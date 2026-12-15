@@ -21,7 +21,7 @@ Everything new lives in `scribe/`. The only change to existing BabyTalk code is 
 | Accuracy | A CTC beam search with an English word-pair language model replaces greedy decoding. Word errors fall by 6–7 points with the default model (`core/ctcdec.c`, `lm/english.slm`). |
 | Default model | `citrinet256_noisy_int8.mmrt` everywhere. All four models can be chosen. |
 | Firmware | SD card, Wi-Fi with NTP, fallback access point, mDNS, an HTTP API with a token, a status web page, install-a-model-from-SD, and flash partitions for the model and the dictionary. |
-| Android | A foreground listening service, transcript browser and sharing, a board client (status, set clock, incremental copy, live lines, settings, restart), model import, and settings. |
+| Android | Android 7.0 and later. A foreground listening service, transcript browser and sharing, a board client (status, set clock, incremental copy, live lines, settings, restart), model import, and settings. |
 | Tooling | `run.sh` for testing locally, a mock board for app testing without hardware, and 46 self-tests under ASan and UBSan. |
 
 ## Change to existing BabyTalk code
@@ -113,13 +113,13 @@ The beam search adds about 0.16 s of compute per 33 s of audio on a laptop.
 | Target | Tested | Not yet tested |
 |---|---|---|
 | Host | `make check`: 46/46 pass under ASan + UBSan. Live microphone transcription and WAV replay (including across midnight) work. | |
-| Android | On the Android 15 emulator (x86_64): listening service, model and dictionary loading, the transcript matching the host tool's for the same recording, and every Board function against `mock_board.py`. | A physical phone with a live microphone |
+| Android | On the Android 15 emulator (x86_64): listening service, model and dictionary loading, the transcript matching the host tool's for the same recording, and every Board function against `mock_board.py`. On a Moto X Pure (Android 7.0): installs, listens and transcribes live speech with noisy int8 and the dictionary. | The Board screen against a real board; listening for hours in the background |
 | Firmware | Builds cleanly with ESP-IDF 5.5.1. The app is about 1 MB, leaving 67% of its partition free. | **Has not run on an S3-CAM.** Check the SD-card pins, mic gain and real-time margin on first boot. |
 
 ## Known limitations and next steps
 
 - **Run the firmware on real hardware.** Measure the int8 real-time factor and the beam search's cost on the ESP32-S3, and switch the default to noisy int4 if the board can't keep up.
-- **Test on a physical phone** with a live microphone, and check that background listening survives the phone's battery management.
+- **Leave a phone listening for a day** and check that background listening survives the phone's battery management.
 - English only. Accuracy suits searching and skimming, not verbatim minutes.
 - The board API is plain HTTP on the local network, protected only by the token.
 - The phone's time zone is converted to a POSIX TZ string. A few zones (Morocco, Chile) can't be expressed exactly that way; set `tz` by hand for those.

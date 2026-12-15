@@ -21,7 +21,7 @@ The screenshots come from the Android emulator. The board screens in them are ta
 
 ## What you need
 
-- Android 8.0 (API 26) or later, on an arm64 or 32-bit ARM phone. x86_64 builds are for the emulator.
+- Android 7.0 (API 24) or later, on an arm64 or 32-bit ARM phone. x86_64 builds are for the emulator.
 - About 60 MB of storage: 34 MB for the app, and room to unpack the speech model on first start.
 - English speech. The models understand English only.
 
